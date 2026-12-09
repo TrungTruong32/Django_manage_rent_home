@@ -15,10 +15,13 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, re_path
+from django.views.generic import RedirectView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('add/', include('rent_record.urls'), name='add_record'),
-    path('', admin.site.urls),
+    path('add/', include('rent_record.urls')),
+    # The admin used to be mounted at the root too (duplicate 'admin' namespace, urls.W005).
+    # Send the root and old root-level admin links to /admin/ instead.
+    re_path(r'^(?!admin(/|$)|add(/|$))(?P<rest>.*)$', RedirectView.as_view(url='/admin/%(rest)s', query_string=True)),
 ]
